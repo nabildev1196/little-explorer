@@ -1,0 +1,34 @@
+# Little Explorer
+
+[Play Little Explorer](https://nabildev1196.github.io/little-explorer/)
+
+Three short, illustrated games for a preschool child and a grown-up. Tap an animal and listen to the question. Explore both choices, watch what happens and repeat a round as often as you like. The arrow moves to the next round. The house returns to the animals.
+
+## Playing together
+
+Invite a guess, wait for a point or a word, then ask what changed. Describe what the child tried. “You noticed a gap and tried a longer plank” is a useful way to talk about persistence. Take turns testing ideas. There are no scores, streaks, ads, countdowns or automatic next rounds.
+
+| Adventure | What to try | Adult prompt | Selected goals |
+| --- | --- | --- | --- |
+| Bunny Bridge · 3 rounds | Compare the length of two planks with a gap. In the last round, leave room for the flowers. | Which end needs to reach the grass? | P-MATH 8, P-SCI 5 |
+| Float or Sink? · 4 rounds | Make a prediction and see one illustrated outcome for each object. Change the guess and repeat the test. | Where did it stop? Was that what you expected? | P-SCI 4–6 |
+| Flower Patterns · 3 rounds | Say a two-part pattern together, extend it, then fill a gap in the middle. | Can you point to the part that repeats? | P-MATH 7 |
+
+The examples use the 36–48 month progressions of the [Head Start Early Learning Outcomes Framework](https://www.govinfo.gov/content/pkg/GOVPUB-HE23_1100-PURL-gpo65456/pdf/GOVPUB-HE23_1100-PURL-gpo65456.pdf). See [persistence and flexibility, printed p. 19](https://www.govinfo.gov/content/pkg/GOVPUB-HE23_1100-PURL-gpo65456/pdf/GOVPUB-HE23_1100-PURL-gpo65456.pdf#page=23), [patterns and measurement, pp. 59–60](https://www.govinfo.gov/content/pkg/GOVPUB-HE23_1100-PURL-gpo65456/pdf/GOVPUB-HE23_1100-PURL-gpo65456.pdf#page=63) and [scientific reasoning, pp. 64–65](https://www.govinfo.gov/content/pkg/GOVPUB-HE23_1100-PURL-gpo65456/pdf/GOVPUB-HE23_1100-PURL-gpo65456.pdf#page=68). P-ATL 7 and 9 inform the unlimited retries, graduated hints and opportunities to change strategy. This is a playful interpretation of selected goals. It is not a validated assessment or a comprehensive STEM curriculum.
+
+Play the hands-on activity at the end with a grown-up. For the water activity, keep the adult within reach throughout, use a shallow tray and a large plastic bowl, then empty the tray. The pond shows simplified examples. A dry paper boat can float at first and change as it gets wet. Different rocks and leaves can behave differently.
+
+## Settings and privacy
+
+- Open **Grown-ups** for English or Bahasa Melayu text, reduced motion and activity tips. The game also respects the device's reduced-motion setting.
+- English narration is included. Bahasa Melayu uses a local Malay speech voice when the device provides one. Otherwise the English recordings play. Tap the speaker next to a question to listen again.
+- The game only stores preferences on this device. It does not ask for a name, track scores, record sound or send analytics. GitHub Pages serves the game files.
+- Allow the first online visit to finish so supported browsers can cache the game for offline play. Browser storage can be cleared. A separate single HTML version runs without a first online visit.
+
+## Development
+
+This is a static site with plain JavaScript and CSS. No dependencies or secrets are required. Serve this directory with a local web server for offline-cache testing. Opening `index.html` directly runs the game without a service worker.
+
+After changes, run `node pack.cjs` to refresh the offline file list and version in `sw.js`. To create a standalone file too, use `node pack.cjs ../Little-Explorer.html`. GitHub Pages serves the root of the main branch.
+
+The original meadow scenes and animal illustrations were made with OpenAI image generation. English narration was generated with OpenAI Sound. Lilita One and Nunito are bundled locally with their SIL Open Font License files in the assets directory.
