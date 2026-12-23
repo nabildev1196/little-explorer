@@ -23,6 +23,7 @@ motion.addEventListener?.('change',save);
 save();
 const t=(en,ms)=>settings.ms ? ms : en;
 const catalog = {
+  ...moreWords,
   home:['Choose an adventure!', 'Pilih pengembaraan!'],
   bridge:['Can you help Bunny cross? Pick a plank.', 'Bantu Arnab melintas. Pilih sekeping papan.'],
   short:['There’s a gap. Try a longer one!', 'Masih ada ruang. Cuba papan lebih panjang!'],
@@ -55,13 +56,15 @@ const games = [
   {id:'garden',friend:'fox',title:['Flower Patterns','Pola Bunga'],
     task:['Take turns making a pattern. Clap, tap your knees, clap, tap your knees. What comes next?', 'Bergilir-gilir membuat pola. Tepuk tangan, tepuk lutut, tepuk tangan, tepuk lutut. Apa seterusnya?'],
     guide:['Point and say the two flowers in order. Pause at the gap so she can point or say what comes next.', 'Tunjuk dan sebut dua bunga mengikut turutan. Berhenti di ruang kosong dan beri dia masa untuk memilih.'],
-    goals:'P-MATH 7'}
+    goals:'P-MATH 7'},
+  ...moreGames.map(g=>({friend:g.id,...g}))
 ];
 const labels = {
   pink:['Pink daisy','Daisi merah jambu'],gold:['Yellow flower','Bunga kuning'],purple:['Purple tulip','Tulip ungu'],
   float:['Float','Terapung'],sink:['Sink','Tenggelam'],rock:['Rock','Batu'],leaf:['Leaf','Daun'],coin:['Coin','Syiling'],boat:['Paper boat','Bot kertas']
 };
 const glyphs = {
+  tiles:'<g stroke="none" fill="currentColor"><rect x="2" y="2" width="9" height="9" rx="2.3"/><rect x="13" y="2" width="9" height="9" rx="2.3"/><rect x="2" y="13" width="9" height="9" rx="2.3"/><rect x="13" y="13" width="9" height="9" rx="2.3"/></g>',
   sound:'<path fill="currentColor" stroke="none" d="M3 8.5Q1.8 8.5 1.8 10v4q0 1.5 1.2 1.5h3.5l5.1 4.1q1.8 1.2 1.8-1V5.4q0-2.2-1.8-1L6.5 8.5Z"/><path d="M16.5 8.4a5.4 5.4 0 0 1 0 7.2M19.5 5.3a9.5 9.5 0 0 1 0 13.4"/>',
   mute:'<path fill="currentColor" stroke="none" d="M3 8.5Q1.8 8.5 1.8 10v4q0 1.5 1.2 1.5h3.5l5.1 4.1q1.8 1.2 1.8-1V5.4q0-2.2-1.8-1L6.5 8.5Z"/><path d="m17 9.5 5 5m0-5-5 5"/>',
   parents:'<circle cx="9" cy="7.5" r="3.6"/><path d="M2 20v-1.4c0-6.1 13.5-6.1 13.5 0V20m-.4-16a3.7 3.7 0 0 1 0 7m3 3c2.5.7 3.9 2 3.9 4.5V20"/>',
@@ -78,6 +81,9 @@ const soundButton=()=>btn('sound',settings.sound?'sound':'mute',settings.sound?t
 const homeButton=()=>btn('home','home',t('Back to adventures','Kembali ke pilihan'),'back');
 const sprite=(who)=>`<div class="animal ${who}" aria-hidden="true"></div>`;
 let current='home', game=null, rounds=[], step=0, tries=0, locked=false, timers=[];
+let page=0, onChoice=null;
+const picker=$('#picker');
+const pages=games.length/3;
 function stop(){
   voice.pause();
   synth?.cancel();
@@ -107,11 +113,12 @@ function speak(key=current) {
 const later=(task,ms)=>timers.push(setTimeout(task,ms));
 function reset() {
   stop(); timers.forEach(clearTimeout); timers=[];
-  tries=0; locked=false;
+  tries=0; locked=false; onChoice=null;
 }
 function prompt(key) {
   current=key;
   $('#question').textContent=textOf(key);
+  $('#question').classList.toggle('long-copy',textOf(key).length>41);
   speak();
 }
 function twinkles(){
@@ -126,6 +133,22 @@ function bee(){
   <path d="M122 31q-12 15-4 33l8 4q-7-26 6-40M138 28q-13 17-6 42l9-1q-7-23 6-40" fill="#6e4127"/>
   <ellipse cx="155" cy="45" rx="3.4" ry="4.6" fill="#4d3324"/><circle cx="149" cy="53" r="3.8" fill="#f78e58"/><path d="M157 54q3 3 6-1m-10-20 3-9m2 11 8-4" stroke="#573524" stroke-width="2.2" stroke-linecap="round" fill="none"/></g></svg>`;
 }
+function art(g) {
+  if(['bunny','duck','fox','rescue','robot','bakery'].includes(g.friend))
+    return '<img class="cover" src="'+photo(g.friend)+'" draggable="false" alt="">';
+  return coverArt(g.id,sprite);
+}
+function allGames(){
+  stop();
+  picker.innerHTML='<div class="sheet-head"><h2 id="choices-title">'+t('All games','Semua permainan')+'</h2>'+btn('dismiss','close',t('Close','Tutup'))+
+    '</div><div class="gallery">'+games.map((g,i)=>'<button data-action="start" class="mini '+g.id+'" data-game="'+i+'">'+art(g)+'<span>'+t(...g.title)+'</span></button>').join('')+'</div>';
+  picker.showModal(); picker.scrollTop=0;
+}
+function changePage(by){
+  page=(page+by+pages)%pages;
+  home();
+  speak('more');
+}
 function home(announce=false) {
   reset(); game=null; current='home';
   const grown=t('Grown-ups','Ibu bapa');
@@ -133,12 +156,17 @@ function home(announce=false) {
     <section class="selection">
       <div class="logo">${bee()}<h1 lang="en"><span>Little</span> <span>Explorer</span></h1>${twinkles()}</div>
       <p class="subtitle">${textOf('home')}</p>
-      <div class="cards">
-        ${games.map((g,i)=>`<button class="story ${g.id}" data-action="start" data-game="${i}">
-          <img src="${photo(g.friend)}" draggable="false" alt="">
+      <div class="cards" aria-live="polite">
+        ${games.slice(page*3,page*3+3).map((g,i)=>`<button class="story ${g.id}" data-action="start" data-game="${page*3+i}">
+          ${art(g)}
           <span class="ribbon"><span>${t(...g.title)}</span><i>${icon('play')}</i></span>
         </button>`).join('')}
       </div>
+      <nav class="browse" aria-label="${t('Adventures','Pengembaraan')}">
+        ${btn('prevPage','next',t('Previous games','Permainan sebelumnya'),'turn prev')}
+        ${btn('all','tiles',t('All games','Semua permainan'),'open-all',t('All games','Semua permainan'))}
+        ${btn('nextPage','next',t('More games','Lagi permainan'),'turn')}
+      </nav>
     </section>`;
   if(announce) speak();
 }
@@ -152,7 +180,7 @@ function parentGuide() {
     </div>
     ${settings.ms && !malayVoice()?'<p class="note">Suara Bahasa Melayu tidak ditemui pada peranti ini. Arahan suara dimainkan dalam bahasa Inggeris.</p>':''}
     <p>${t('For ages 3–4. Let your child choose, wait for her idea, and try it together. She can point instead of speaking. Tap the speaker beside a question to hear it again.','Untuk umur 3–4 tahun. Beri anak masa memilih dan mencuba bersama. Dia boleh menunjuk atau bercakap. Tekan pembesar suara di sebelah soalan untuk dengar semula.')}</p>
-    ${games.map(g=>`<article><img src="${photo(g.friend)}" alt=""><div><h3>${t(...g.title)}</h3><p>${t(...g.guide)}</p><small>${g.goals}</small></div></article>`).join('')}
+    ${games.map(g=>`<article>${art(g)}<div><h3>${t(...g.title)}</h3><p>${t(...g.guide)}</p><small>${g.goals}</small></div></article>`).join('')}
     <p>${t('Try saying “You noticed the gap and tried a different plank.” Take turns and stop when she wants a break.','Cuba sebut “Kamu nampak ruang itu dan cuba papan lain.” Main bergilir-gilir dan berhenti jika anak mahu berehat.')}</p>
     <small>${t('Inspired by selected Head Start Early Learning Outcomes Framework goals for 36–48 months, including P-ATL 7 and 9. This game does not measure development. Only sound, language and motion preferences are saved on this device.','Berdasarkan beberapa matlamat Head Start Early Learning Outcomes Framework untuk usia 36–48 bulan, termasuk P-ATL 7 dan 9. Permainan ini tidak mengukur perkembangan anak. Hanya tetapan bunyi, bahasa dan gerakan disimpan pada peranti ini.')}</small>
   </div>`;
@@ -161,8 +189,10 @@ function parentGuide() {
 }
 const flip = (a,b)=>Math.random()<.5 ? [a,b] : [b,a];
 function start(index) {
-  game=games[index]; step=0;
-  if(game.id==='bridge') {
+  game=games[index]; step=0; page=Math.floor(index/3);
+  if(game.play) {
+    rounds=Array.from({length:game.count||3},()=>({}));
+  } else if(game.id==='bridge') {
     rounds=[{goal:32,options:flip(17,32)},{goal:41,options:flip(26,41)},{goal:26,options:flip(41,26)}];
   } else if(game.id==='pond') {
     const light=flip('boat','leaf'), heavy=flip('rock','coin');
@@ -181,13 +211,14 @@ function showRound(){
   const r=rounds[step];
   app.innerHTML=`<div class="topbar">${homeButton()}${soundButton()}</div>
     <section class="adventure ${game.id}">
-      <header class="chapter"><img src="${photo(game.friend)}" alt=""><h1>${t(...game.title)}</h1>
+      <header class="chapter">${art(game)}<h1>${t(...game.title)}</h1>
         <div class="dots" role="img" aria-label="${step+1} / ${rounds.length}">${rounds.map((_,i)=>`<b class="${i===step?'active':i<step?'filled':''}"></b>`).join('')}</div>
       </header>
       <div class="prompt">${btn('speak','sound',t('Hear the question again','Dengar semula'))}<p id="question" aria-live="polite"></p></div>
       <div class="board"><div class="scene"></div>
       <div class="tray"></div></div>
     </section>`;
+  if(game.play) onChoice=game.play(game.id,step,{$,t,opt,prompt,completeRound,later,prop,sprite,icon,stop,speak});
   if(game.id==='bridge') bridge(r);
   if(game.id==='pond') pond(r);
   if(game.id==='garden') garden(r);
@@ -238,6 +269,7 @@ function garden(r){
 }
 function test(button) {
   if(locked) return;
+  if(onChoice) return onChoice(button);
   const r=rounds[step], value=button.dataset.choice, scene=$('.scene');
   tries++;
   for(const el of $('.tray').children) el.classList.toggle('chosen',el===button);
@@ -292,7 +324,7 @@ function finish(){
   reset(); current='done';
   app.innerHTML=`<div class="topbar">${homeButton()}${soundButton()}</div>
   <section class="finish ${game.id}">
-  <div class="portrait">${sprite(game.friend)}${twinkles()}</div>
+  <div class="portrait">${game.play ? art(game) : sprite(game.friend)}${twinkles()}</div>
   <div class="ending">
     <h1>${t('You did it!','Berjaya!')}</h1>
     <h2>${t('Try it together','Cuba bersama')}</h2>
@@ -306,7 +338,16 @@ function handle(e){
   if(!b) return;
   const action=b.dataset.action;
   if(action==='home') home(true);
-  if(action==='start') start(Number(b.dataset.game));
+  if(action==='start'){
+    if(picker.open) picker.close();
+    start(Number(b.dataset.game));
+  }
+  if(action==='nextPage'||action==='prevPage'){
+    changePage(action==='nextPage'?1:-1);
+    if(!e.detail) $('[data-action="'+action+'"]').focus({preventScroll:true});
+  }
+  if(action==='all') allGames();
+  if(action==='dismiss') picker.close();
   if(action==='parents') parentGuide();
   if(action==='close') family.close();
   if(action==='lang'){
@@ -328,6 +369,25 @@ function handle(e){
   if(action==='next') {step++;step<rounds.length?showRound():finish()}
   if(['start','home','next','restart','replay'].includes(action)) scrollTo(0,0);
 }
+picker.addEventListener('click',handle);
+let finger=null;
+app.addEventListener('touchstart',e=>{
+  finger=!game && e.touches.length===1 && e.target.closest('.cards') ? e.touches[0] : null;
+},{passive:true});
+app.addEventListener('touchend',e=>{
+  if(!finger || game || e.touches.length) return;
+  const dx=e.changedTouches[0].clientX-finger.clientX, dy=e.changedTouches[0].clientY-finger.clientY;
+  finger=null;
+  if(Math.abs(dx)>54 && Math.abs(dx)>Math.abs(dy)*1.5){
+    if(e.cancelable)e.preventDefault();
+    changePage(dx<0?1:-1);
+  }
+},{passive:false});
+document.addEventListener('keydown',e=>{
+  if(!game && !family.open && !picker.open && !e.altKey && !e.metaKey && !e.ctrlKey && ['ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault(); changePage(e.key==='ArrowRight'?1:-1);
+  }
+});
 app.addEventListener('click',handle);
 family.addEventListener('click',handle);
 family.addEventListener('close',()=>{$('.parents')?.focus({preventScroll:true})});

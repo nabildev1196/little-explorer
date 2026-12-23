@@ -1,0 +1,26 @@
+:is(.rescue,.feelings) .scene { background-position:50% 91%;background-size:114% 148%; }
+:is(.rescue,.feelings) .scene>svg { position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 1px #6b41212e); }
+:is(.rescue,.feelings) .choice { width:36%; }
+:is(.rescue,.feelings) .choice svg { width:91%;height:87%; }
+:is(.rescue,.feelings) .choice.suggest { outline:4px solid #ffc932;outline-offset:3px; }
+:is(.rescue,.feelings) .scene .shine { width:min(11cqw,17cqh);right:3%;top:7%; }
+.rescue .scene:before { content:"";position:absolute;inset:0;transition:opacity .5s; }
+.rescue .ca-blanket:before { background:linear-gradient(#94ceee99,#d4f1fff0); }
+.rescue .ca-water:before { background:linear-gradient(125deg,transparent,#fff28680); }
+.rescue .ca-umbrella:before { background:linear-gradient(#6174a8b5,#7fbde04a); }
+.rescue .ca-solved:before { opacity:.44; }
+.rescue .ca-weather { animation:ca-drizzle 1.4s linear infinite; }
+.rescue .ca-blanket .ca-weather { animation-duration:3.8s; }
+.rescue .ca-blanket:not(.ca-solved) .ca-buddy { animation:ca-shiver 2.4s infinite; }
+.rescue .ca-solved .ca-thirst,.rescue .ca-solved .ca-sheltered { display:none; }
+.rescue .ca-help,.rescue .ca-behind { transform-box:fill-box;transform-origin:center; }
+.rescue .ca-solved .ca-help,.rescue .ca-solved .ca-behind { animation:pop .48s ease-out; }
+:is(.rescue,.feelings) .ca-notice:not(.ca-solved) .ca-buddy { animation:ca-soft .74s ease; }
+.feelings .ca-ball { animation:ca-bounce 2.5s ease-in-out infinite; }
+@keyframes ca-soft { 50% { filter:drop-shadow(0 0 10px white); } }
+@keyframes ca-shiver { 0%,35%,100%{transform:translateX(0)}6%,18%,30%{transform:translateX(2px)}12%,24%{transform:translateX(-2px)} }
+@keyframes ca-drizzle { 0% { transform:translate(9px,-19px);opacity:0; } 18%,82%{opacity:.94}100%{transform:translate(-9px,19px);opacity:0} }
+@keyframes ca-bounce { 50% { transform:translateY(-10px); } }
+@media(max-width:640px) and (orientation:portrait) {
+  :is(.rescue,.feelings) .choice { width:43%; }
+}

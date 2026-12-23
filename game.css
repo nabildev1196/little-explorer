@@ -39,9 +39,9 @@ h1,h2,h3{font:400 1em/1 var(--round)}
 .pond{--color:#127dc1;--deep:#07599f;--light:#26bce6}
 .garden{--color:#db4e64;--deep:#b93850;--light:#ff8380}
 .story{--rim:clamp(6px,.68vw,12px);position:relative;display:block;width:32%;background:var(--cream);padding:var(--rim);border-radius:12% / 10.8%;box-shadow:0 .28em 0 #e3d3a6,0 .63em .71em #3948323d,0 1.2em 2.2em #39652c20;transform:rotate(var(--tilt,0deg)) translateY(var(--raise,0));transition:transform .22s cubic-bezier(.17,.85,.35,1.5);container-type:inline-size}
-.story.bridge{--tilt:-3.3deg;--raise:2%}
-.story.garden{--tilt:3.3deg;--raise:2%}
-.story img{width:100%;border-radius:10% 10% 0 0;aspect-ratio:1.115;object-fit:cover;object-position:50% 25%}
+.story:first-child{--tilt:-3.3deg;--raise:2%}
+.story:nth-child(3){--tilt:3.3deg;--raise:2%}
+.story .cover{width:100%;border-radius:10% 10% 0 0;aspect-ratio:1.115;object-fit:cover;object-position:50% 25%}
 .ribbon{display:flex;width:100%;min-height:24cqw;justify-content:space-between;align-items:center;gap:.25em;font:400 9.4cqw/1.02 var(--round);color:white;background:linear-gradient(177deg,color-mix(in srgb,var(--color) 77%,var(--light)),var(--color) 74%);border-radius:0 0 9cqw 9cqw;box-shadow:inset 0 -1.45cqw 0 var(--deep);text-shadow:0 .062em var(--deep);padding:2cqw 5cqw 3.1cqw 5.2cqw}
 .ribbon>span{flex:1;letter-spacing:-.01em}
 .ribbon i{display:grid;place-items:center;background:var(--cream);color:var(--color);border-radius:50%;width:13cqw;height:13cqw;box-shadow:0 .1em 0 var(--deep);flex-shrink:0}
@@ -59,7 +59,7 @@ html[lang=ms] .ribbon{font-size:8cqw}
 /* The same scale is used for the gap and the two planks. */
 .adventure{position:relative;width:min(91vw,111vh,1020px);margin:calc(16px + env(safe-area-inset-top)) auto calc(25px + env(safe-area-inset-bottom));text-align:center}
 .chapter{display:flex;align-items:center;justify-content:center;gap:.65em;max-width:calc(100vw - 180px);width:max-content;margin:0 auto;background:var(--cream);border-radius:100px;padding:5px 20px 5px 5px;box-shadow:var(--push);color:var(--deep);font-size:clamp(17px,2.1vw,27px)}
-.chapter img{height:clamp(44px,6vh,68px);border-radius:50%}
+.chapter .cover{height:clamp(44px,6vh,68px);border-radius:50%}
 .chapter h1{line-height:1.05}
 .dots{display:flex;gap:.26em}
 .dots b{width:.56em;height:.56em;border-radius:50%;background:#e2dcc5}
@@ -163,7 +163,7 @@ dialog::backdrop{background:#123b47a8;backdrop-filter:blur(5px)}
 .sheet-main>p{margin:1em 0}
 .sheet-main .note{font-size:.91em;color:#813e0f}
 article{display:flex;align-items:flex-start;gap:4%;padding:.9em 0;border-top:1px solid #dedcc9}
-article img{width:16%;border-radius:24%}
+article .cover{width:16%;border-radius:24%}
 article h3{font-size:1.25em;margin-bottom:.28em}
 small{display:block;color:#446460;margin-top:.3em}
 @media(max-aspect-ratio: 6/5){
@@ -184,16 +184,16 @@ small{display:block;color:#446460;margin-top:.3em}
   .logo .twinkles{width:.7em}
   .cards{width:min(85vw,60vh);display:grid;grid-template-columns:1fr 1fr;gap:min(3.7vw,2.5vh)}
   .story{width:100%;--rim:clamp(5px,1vw,8px);box-shadow:0 4px #e3d3a6,0 10px 15px #214a3954}
-  .story.garden{grid-column:span 2;margin:auto;width:calc(50% - min(1.85vw,1.25vh));--tilt:1.6deg;--raise:0%}
-  .story.bridge{--tilt:-2.6deg;--raise:0%}
-  .story.pond{--tilt:2.6deg}
-  .story img{aspect-ratio:1.02}
+  .story:nth-child(3){grid-column:span 2;margin:auto;width:calc(50% - min(1.85vw,1.25vh));--tilt:1.6deg;--raise:0%}
+  .story:first-child{--tilt:-2.6deg;--raise:0%}
+  .story:nth-child(2){--tilt:2.6deg}
+  .story .cover{aspect-ratio:1.02}
   .ribbon{min-height:27cqw;padding-left:2cqw;padding-right:4cqw;font-size:10.2cqw}
   .ribbon i{width:14cqw;height:14cqw}
   .subtitle{margin:1.8vh auto 3.6vh;font-size:clamp(19px,4.6vw,27px)}
   .adventure{margin-top:calc(15px + env(safe-area-inset-top));margin-bottom:calc(30px + env(safe-area-inset-bottom))}
   .adventure .chapter{max-width:calc(100vw - 153px);font-size:clamp(17px,4.6vw,24px);gap:.5em;flex-wrap:wrap;padding:9px 14px}
-  .chapter img{display:none}
+  .chapter .cover{display:none}
   .chapter .dots{gap:.42em}
   .chapter .dots b{width:9px;height:9px}
   .prompt{margin:clamp(35px,5.8vh,62px) auto 3vh;min-height:4em;width:100%;border-radius:23px;text-align:left;padding:.54em .75em .54em .55em;gap:.6em;font-size:clamp(19px,5.2vw,28px)}
@@ -226,7 +226,7 @@ small{display:block;color:#446460;margin-top:.3em}
   .story{--rim:clamp(4px,1.24vh,7px)}
   .adventure{width:min(135vh,86vw);margin:7px auto 14px}
   .chapter{font-size:clamp(15px,4.5vh,21px);padding:4px 13px 4px 4px;box-shadow:0 2px #d8c99d}
-  .chapter img{height:7vh}
+  .chapter .cover{height:7vh}
   .prompt{font-size:clamp(16px,4.5vh,23px);margin:2.4vh auto 2vh;padding:.19em .66em .19em .25em;max-width:81vw;min-height:40px}
   .prompt .pill{--d:34px}
   .scene{height:45vh;border-radius:22px;border-width:4px}

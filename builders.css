@@ -1,0 +1,44 @@
+/* The diagrams fit inside the meadow in both orientations. */
+:is(.house,.robot,.space) .scene .bu-picture { position:absolute;inset:0;width:100%;height:100%; }
+:is(.house,.robot,.space) .choice { width:35%; }
+:is(.house,.robot,.space) .choice svg { width:91%;height:86%; }
+:is(.house,.robot,.space) .scene .shine { width:min(11cqw,17cqh);right:3%;top:7%; }
+:is(.robot,.house) .scene { background-position:50% 91%;background-size:114% 148%; }
+:is(.robot,.house) .bu-picture { filter:drop-shadow(0 4px 2px #31552a33); }
+:is(.robot,.house,.space) .choice.suggest { outline:4px solid #ffc932;outline-offset:3px; }
+.robot .bu-bot { transition:transform .4s cubic-bezier(.24,.7,.44,1); }
+.robot .bu-bot>g { animation:bu-sway 2.7s ease-in-out infinite; }
+.robot .bu-visited circle { opacity:0; }
+.robot .bu-visited .bu-mark { opacity:1; }
+.robot .bu-goal { animation:bu-star 2.3s ease-in-out infinite; }
+.robot .bu-goal.bu-found { animation:none;opacity:0;transition:opacity .16s .22s; }
+.house .bu-hole.bu-look { animation:bu-look .72s ease; }
+.house .bu-piece { transform-box:fill-box;transform-origin:center; }
+.house .bu-piece:not(:empty) { animation:pop .46s cubic-bezier(.23,.71,.47,1.14); }
+.space .scene { background:radial-gradient(ellipse at 34% 89%,#71409955,transparent 65%),linear-gradient(#172458,#41469c 65%,#626cc3); }
+.space .scene .bu-luna { position:absolute;inset:0;width:100%;height:100%; }
+.space .bu-mirrored .bu-picture,.space .bu-mirrored .bu-luna { transform:scaleX(-1); }
+.space .bu-astral.bu-faint { opacity:.39; }
+.space .bu-astral { transition:transform .26s,opacity .26s; }
+.space .bu-astral.bu-hit { transform:scale(1);opacity:.9; }
+.space .bu-astral.bu-reached { transform:scale(.85);opacity:1; }
+.space .bu-demo { --bu-height:-68px;animation:bu-rise 1.06s both; }
+.space .bu-flight .bu-x { animation:bu-travel var(--bu-time) linear both; }
+.space .bu-flight .bu-y { animation:bu-rise var(--bu-time) both; }
+/* Place the ball at three still positions when motion has been turned off. */
+.space .bu-peak .bu-x { transform:translateX(calc(var(--bu-distance) * .5)); }
+.space .bu-peak .bu-y { transform:translateY(var(--bu-height)); }
+.space .bu-land .bu-x { transform:translateX(var(--bu-distance)); }
+@keyframes bu-sway { 50% { transform:translateY(-5px); } }
+@keyframes bu-look { 40% { filter:drop-shadow(0 0 12px #fff); } }
+@keyframes bu-star { 50% { transform:rotate(-9deg) scale(1.09); } }
+@keyframes bu-travel { from { transform:translateX(0); } to { transform:translateX(var(--bu-distance)); } }
+/* Two parabolic halves. The ball slows as it climbs and accelerates on the way back down. */
+@keyframes bu-rise {
+  0% { transform:translateY(0);animation-timing-function:cubic-bezier(.333333,.666667,.666667,1); }
+  50% { transform:translateY(var(--bu-height));animation-timing-function:cubic-bezier(.333333,0,.666667,.333333); }
+  100% { transform:translateY(0); }
+}
+@media(max-width:640px) and (orientation:portrait) {
+  :is(.house,.robot,.space) .choice { width:43%; }
+}
